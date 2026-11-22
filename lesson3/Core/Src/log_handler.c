@@ -48,7 +48,7 @@ log_status log_temperature(uint32_t address, const temperature_data *data_p) {
   }
 
   // Проверка адреса
-  if (is_valid_flash_address(adress) == 0) {
+  if (is_valid_flash_address(address) == 0) {
     return LOG_ERROR_ADDRESS;
   }
 
