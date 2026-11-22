@@ -4,6 +4,28 @@
 #include "main.h"
 #include <stdint.h>
 
+/*
+ * Параметры Flash микроконтроллера STM32L476RG.
+ *
+ * У STM32L476RG Flash разделена на два банка.
+ * Банк 1 занимает адреса 0x08000000–0x0807FFFF.
+ * Размер страницы — 2 Кбайт (0x800 байт).
+ */
+
+#define FLASH_BASE_ADDRESS 0x08000000
+#define FLASH_BANK1_END_ADDRESS 0x08080000
+#define FLASH_TEMPERATURE_PAGE_SIZE 0x800
+
+// Записываем на 255 странуцу, адресс начала страницы
+#define TEMPERATURE_FLASH_ADDRESS FLASH_BASE_ADDRESS + 255 * FLASH_PAGE_SIZE
+
+// Размер одной операции записи DOUBLEWORD
+#define FLASH_WORD_SIZE 8
+
+// Количество слов, необходимых для для записи структуры
+#define DATA_WORD_COUNT                                                        \
+  ((sizeof(temperature_data) + FLASH_WORD_SIZE - 1) / FLASH_WORD_SIZE)
+
 typedef struct {
   uint32_t device_uid;  // условный идентификатор устройства.
   int16_t temperature;  // температура, °C

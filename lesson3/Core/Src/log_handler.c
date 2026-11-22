@@ -3,25 +3,6 @@
 #include <string.h>
 
 /*
- * Параметры Flash микроконтроллера STM32L476RG.
- *
- * У STM32L476RG Flash разделена на два банка.
- * Банк 1 занимает адреса 0x08000000–0x0807FFFF.
- * Размер страницы — 2 Кбайт (0x800 байт).
- */
-
-#define FLASH_BASE_ADDRESS 0x08000000
-#define FLASH_BANK1_END_ADDRESS 0x08080000
-#define FLASH_PAGE_SIZE 0x800
-
-// Размер одной операции записи DOUBLEWORD
-#define FLASH_WORD_SIZE 8
-
-// Количество слов, необходимых для для записи структуры
-#define DATA_WORD_COUNT                                                        \
-  ((sizeof(temperature_data) + FLASH_WORD_SIZE - 1) / FLASH_WORD_SIZE)
-
-/*
  * Проверяет, что структура целиком помещается в банк 1,
  * адрес выровнен на 8 байт и структура не пересекает границу страницы.
  *
@@ -41,10 +22,11 @@ static uint8_t is_valid_flash_address(uint32_t address) {
 
   /* Структура не должна пересекать границу страницы. */
   /* Вычисляем смещение адреса внутри страницы. */
-  uint32_t page_offset = (address - FLASH_BASE_ADDRESS) % FLASH_PAGE_SIZE;
+  uint32_t page_offset =
+      (address - FLASH_BASE_ADDRESS) % FLASH_TEMPERATURE_PAGE_SIZE;
 
   /* Вычисляем количество свободных байт до конца страницы. */
-  uint32_t remaining_bytes = FLASH_PAGE_SIZE - page_offset;
+  uint32_t remaining_bytes = FLASH_TEMPERATURE_PAGE_SIZE - page_offset;
 
   /* Проверяем, помещается ли структура в оставшееся пространство. */
   if (sizeof(temperature_data) > remaining_bytes) {
@@ -86,7 +68,7 @@ log_status log_temperature(uint32_t address, const temperature_data *data_p) {
 
   erase.TypeErase = FLASH_TYPEERASE_PAGES;
   erase.Banks = FLASH_BANK_1;
-  erase.Page = (address - FLASH_BASE_ADDRESS) / FLASH_PAGE_SIZE;
+  erase.Page = (address - FLASH_BASE_ADDRESS) / FLASH_TEMPERATURE_PAGE_SIZE;
   erase.NbPages = 1;
 
   // Переменная для получения номера страницы с ошибкой
