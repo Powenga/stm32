@@ -22,6 +22,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "log_handler.h"
+#include "stm32l4xx_hal_gpio.h"
 
 /* USER CODE END Includes */
 
@@ -107,6 +108,7 @@ int main(void) {
   while (1) {
     if (has_button_pressed) {
       has_button_pressed = 0;
+      HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
       last_log_status =
           log_temperature(TEMPERATURE_FLASH_ADDRESS, &data_to_save);
       if (last_log_status == LOG_OK) {
@@ -114,6 +116,7 @@ int main(void) {
         last_read_status =
             read_temperature(TEMPERATURE_FLASH_ADDRESS, &data_from_flash);
       }
+      HAL_GPIO_TogglePin(LD2_GPIO_Port, LD2_Pin);
     }
     /* USER CODE END WHILE */
 

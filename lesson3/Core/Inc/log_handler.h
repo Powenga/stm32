@@ -16,7 +16,7 @@
 #define FLASH_BANK1_END_ADDRESS 0x08080000
 #define FLASH_TEMPERATURE_PAGE_SIZE 0x800
 
-// Записываем на 255 странуцу, адресс начала страницы
+// Записываем на 255 странуцу, адресс начала страницы 0x807F800
 #define TEMPERATURE_FLASH_ADDRESS FLASH_BASE_ADDRESS + 255 * FLASH_PAGE_SIZE
 
 // Размер одной операции записи DOUBLEWORD
