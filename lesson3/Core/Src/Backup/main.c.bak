@@ -21,16 +21,19 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "log_handler.h"
 
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
-
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+
+// Записываем на 255 странуцу, адресс начала страницы
+#define TEMPERATURE_FLASH_ADDRESS FLASH_BASE_ADDRESS + 255 * FLASH_PAGE_SIZE
 
 /* USER CODE END PD */
 
@@ -42,7 +45,20 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+volatile uint8_t has_button_pressed = 0;
 
+volatile log_status last_log_status = LOG_OK;
+volatile log_status last_read_status = LOG_OK;
+volatile uint32_t save_counter = 0;
+
+temperature_data data_to_save = {
+    123,          // device id
+    21,           // temperature
+    52,           // humidity
+    1795369641310 // timestamp
+};
+
+temperature_data data_from_flash;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -93,6 +109,16 @@ int main(void) {
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1) {
+    if (has_button_pressed) {
+      has_button_pressed = 0;
+      last_log_status =
+          log_temperature(TEMPERATURE_FLASH_ADDRESS, &data_to_save);
+      if (last_log_status == LOG_OK) {
+        save_counter++;
+        last_read_status =
+            read_temperature(TEMPERATURE_FLASH_ADDRESS, &data_from_flash);
+      }
+    }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -167,7 +193,7 @@ static void MX_GPIO_Init(void) {
 
   /*Configure GPIO pin : B1_Pin */
   GPIO_InitStruct.Pin = B1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(B1_GPIO_Port, &GPIO_InitStruct);
 
@@ -186,13 +212,21 @@ static void MX_GPIO_Init(void) {
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(LD2_GPIO_Port, &GPIO_InitStruct);
 
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
+
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
+  if (GPIO_Pin == B1_Pin) {
+    has_button_pressed = 1;
+  }
+}
 /* USER CODE END 4 */
 
 /**
