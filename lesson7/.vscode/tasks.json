@@ -1,0 +1,19 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "STM32: Flash",
+            "type": "process",
+            "command": "C:/ST/STM32CubeCLT_1.22.0/STM32CubeProgrammer/bin/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c",
+                "port=SWD",
+                "mode=UR",
+                "-w",
+                "${workspaceFolder}/build/Debug/${workspaceFolderBasename}.elf",
+                "-rst"
+            ],
+            "problemMatcher": []
+        }
+    ]
+}
